@@ -1,0 +1,42 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model Photo {
+  id        String           @id @default(uuid())
+  title     String
+  imageURL  String
+  createdAt DateTime         @default(now())
+  updatedAt DateTime         @updatedAt
+  albums    PhotosOnAlbums[]
+
+  @@map("photos")
+}
+
+model Album {
+  id            String           @id @default(uuid())
+  title         String
+  createdAt     DateTime         @default(now())
+  updatedAt     DateTime         @updatedAt
+  photosOnAlbum PhotosOnAlbums[]
+
+  @@map("albums")
+}
+
+model PhotosOnAlbums {
+  id        String   @id @default(uuid())
+  photoId   String
+  photo     Photo    @relation(fields: [photoId], references: [id], onDelete: Cascade)
+  albumId   String
+  album     Album    @relation(fields: [albumId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([photoId, albumId])
+  @@map("photos_on_albums")
+}
