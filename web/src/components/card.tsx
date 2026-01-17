@@ -1,0 +1,36 @@
+import React from "react";
+import { tv, type VariantProps } from "tailwind-variants";
+
+export const cardVariants = tv({
+  base: "rounded transition",
+  variants: {
+		variant: {
+			default: "border border-solid border-border-primary bg-transparent",
+			primary: "bg-background-primary",
+		},
+		size: {
+			none: "",
+			md: "p-3",
+			lg: "p-6",
+		},
+	},
+	defaultVariants: {
+		size: "none",
+		variant: "default",
+	},
+});
+
+interface CardProps extends React.ComponentProps<"div">, VariantProps<typeof cardVariants> {
+  as?: keyof React.JSX.IntrinsicElements;
+}
+
+export default function Card({ as = "div", children, variant, size, className, ...props }: CardProps) {
+  return React.createElement(
+    as,
+    {
+      className: cardVariants({  variant, size, className }),
+      ...props
+    },
+    children
+  );
+}
