@@ -8,6 +8,6 @@ albumRoutes.get("/", albumController.index);
 albumRoutes.get("/:albumId", albumController.show);
 albumRoutes.delete("/:albumId", albumController.delete);
 albumRoutes.post("/:albumId/photos", albumController.addPhotoOnAlbum);
-albumRoutes.delete("/:albumId/photos", albumController.removePhotoOnAlbum);
+albumRoutes.put("/:albumId/photos", albumController.removePhotoOnAlbum);
 
 export { albumRoutes }

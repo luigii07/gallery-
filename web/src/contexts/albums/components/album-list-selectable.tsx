@@ -1,8 +1,10 @@
+import { toast } from "sonner";
 import Divider from "../../../components/divider";
 import InputCheckbox from "../../../components/input-checkbox";
 import Skeleton from "../../../components/skeleton";
 import Text from "../../../components/text";
 import type { Photo } from "../../photos/models/photo";
+import { usePhotoAlbums } from "../hooks/use-photo-albums";
 import type { Album } from "../models/album";
 
 interface AlbumsListSelectableProps {
@@ -12,8 +14,32 @@ interface AlbumsListSelectableProps {
 }
 
 export default function AlbumsListSelectable({ photo, albums, loading }: AlbumsListSelectableProps) {
+  const { addPhotosOnAlbum, removePhotosOnAlbum } = usePhotoAlbums(photo?.id);
+
   function isChecked(albumId: string) {
     return photo?.albums?.some((album) => album?.id === albumId);
+  }
+
+  function handlePhotoOnAlbums(albumId: string, albumTitle: string) {
+    if (!isChecked(albumId)) {
+      toast.promise(
+        addPhotosOnAlbum({ albumId, photoIds: [photo.id] }),
+        {
+          loading: "Atualizando álbum...",
+          success: `Foto adicionada ao álbum ${albumTitle}`,
+          error: "Erro ao adicionar ao álbum!",
+        }
+      );
+    } else {
+      toast.promise(
+        removePhotosOnAlbum({ albumId, photoIds: [photo.id] }),
+        {
+          loading: "Atualizando álbum...",
+          success: `Foto removida do álbum ${albumTitle}`,
+          error: "Erro ao remover do álbum!",
+        }
+      );
+    }
   }
 
   return (
@@ -29,7 +55,10 @@ export default function AlbumsListSelectable({ photo, albums, loading }: AlbumsL
               {album?.title}
             </Text>
 
-            <InputCheckbox defaultChecked={isChecked(album?.id)} />
+            <InputCheckbox
+              defaultChecked={isChecked(album?.id)}
+              onChange={() => handlePhotoOnAlbums(album?.id, album.title)}
+            />
           </label>
 
           {index !== albums.length - 1 && <Divider className="mt-4" />}

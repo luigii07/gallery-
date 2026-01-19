@@ -7,13 +7,16 @@ import ImagePreview from "../components/image-preview";
 import Button from "../components/button";
 import AlbumsListSelectable from "../contexts/albums/components/album-list-selectable";
 import type { Photo } from "../contexts/photos/models/photo";
-import { useAlbums, usePhoto } from "../data";
+import { useAlbums } from "../contexts/albums/hooks/use-albums";
+import { usePhoto } from "../contexts/photos/hooks/use-photo";
+import { toast } from "sonner";
+import { Dialog, DialogBody, DialogClose, DialogContent, DialogFooter, DialogHeader, DialogTrigger } from "../components/dialog";
 
 export default function PagePhotoDetails() {
   const { id } = useParams();
-  const { photo, isLoadingPhoto } = usePhoto(id as string);
+  const { photo, isLoadingPhoto, deletePhoto, isDeletingPhoto } = usePhoto(id);
   const { albums, isLoadingAlbums } = useAlbums();
-  
+
   if (!isLoadingPhoto && !photo) {
     return (
       <Text as="div" variant="heading-medium" className="text-center">
@@ -21,6 +24,19 @@ export default function PagePhotoDetails() {
       </Text>
     );
   };
+
+  function handleDeletePhoto() {
+    if (id) {
+      toast.promise(
+        deletePhoto(id),
+        {
+          loading: "Excluíndo foto...",
+          success: "Foto excluída com sucesso!",
+          error: "Erro ao excluir foto!",
+        }
+      )
+    }
+  }
 
   return (
     <Container>
@@ -44,7 +60,7 @@ export default function PagePhotoDetails() {
         <div className="space-y-3">
           {!isLoadingPhoto ? (
             <ImagePreview
-              src={`/images/${photo?.imageURL}`}
+              src={`${import.meta.env.VITE_IMAGES_URL}/${photo?.imageURL}`}
               imageClassName="h-84"
             />
           ) : (
@@ -52,11 +68,39 @@ export default function PagePhotoDetails() {
           )}
 
           {!isLoadingPhoto ? (
-            <Button
-              variant="destructive"
-            >
-              Excluir
-            </Button>
+            <Dialog>
+              <DialogTrigger asChild>
+                <Button
+                  variant="destructive"
+                >
+                  Excluir
+                </Button>
+              </DialogTrigger>
+
+              <DialogContent>
+                <DialogHeader>
+                  Deseja mesmo excluir essa foto?
+                </DialogHeader>
+
+                <DialogBody>
+                  <Text variant="paragraph-medium" className="text-accent-paragraph">
+                    Se você remover essa foto, não será possível desfazer essa ação.
+                  </Text>
+                </DialogBody>
+                <DialogFooter>
+                  <DialogClose asChild>
+                    <Button variant="secondary">Cancelar</Button>
+                  </DialogClose>
+
+                  <Button
+                    onClick={handleDeletePhoto}
+                    disabled={isDeletingPhoto}
+                  >
+                    Excluir
+                  </Button>
+                </DialogFooter>
+              </DialogContent>
+            </Dialog>
           ) : (
             <Skeleton className="w-18 h-10" size="sm" />
           )}

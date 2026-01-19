@@ -11,3 +11,7 @@ export interface PhotoWithNavigation extends Photo {
   previousPhotoId: string | undefined;
   nextPhotoId: string | undefined;
 }
+
+export interface Upload {
+  filename: string;
+}

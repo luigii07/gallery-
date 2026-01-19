@@ -2,6 +2,7 @@ import { prisma } from "@/lib/prisma";
 import { Prisma } from "../../generated/prisma/browser";
 import { AppError } from "@/utils/app-error";
 import { CreatePhotoSchema, FindAllPhotosSchema } from "@/schemas/photo-schema";
+import { diskStorage } from "@/providers/disk-storage";
 
 class PhotoService {
   async create({ title, imageURL, albumsIds }: CreatePhotoSchema) {
@@ -186,11 +187,13 @@ class PhotoService {
   }
 
   async deleteById({ id }: Pick<Prisma.PhotoModel, "id">) {
-    const photo = this.findById({ id });
+    const photo = await this.findById({ id });
 
     if (!photo) {
       throw new AppError("Foto não encontrada!");
     }
+    
+    await diskStorage.deleteFile(photo?.imageURL, "upload");
 
     await prisma.photo.delete({
       where: { id }

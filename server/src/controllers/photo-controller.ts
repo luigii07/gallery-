@@ -1,3 +1,4 @@
+import { diskStorage } from "@/providers/disk-storage";
 import { createPhotoSchema, findAllPhotosSchema, PhotoIdSchema } from "@/schemas/photo-schema";
 import { photoService } from "@/services/photo-service";
 import { Request, Response } from "express";

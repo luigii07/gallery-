@@ -1,10 +1,12 @@
 import Button from "../../../components/button";
 import Skeleton from "../../../components/skeleton";
 import Text from "../../../components/text";
-import { useAlbums } from "../../../data";
+import { usePhotos } from "../../photos/hooks/use-photos";
+import { useAlbums } from "../hooks/use-albums";
 
 export default function AlbumsFilter() {
   const { albums, isLoadingAlbums } = useAlbums();
+  const { filters } = usePhotos();
 
   return (
     <div className="flex items-center gap-3">
@@ -17,16 +19,18 @@ export default function AlbumsFilter() {
           <>
             <Button
               size="sm"
-              variant="ghost"
+              variant={filters.albumId === null ? "primary" : "ghost"}
+              onClick={() => filters.setAlbumId(null)}
             >
               Todos
             </Button>
-            
+
             {albums.map((album) => (
               <Button
                 key={album.id}
                 size="sm"
-                variant="ghost"
+                variant={filters.albumId === album.id ? "primary" : "ghost"}
+                onClick={() => filters.setAlbumId(album.id)}
               >
                 {album.title}
               </Button>
